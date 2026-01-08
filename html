@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Pong Kaboom</title>
+    <!-- Kaboom.js da CDN -->
+    <script src="https://unpkg.com/kaboom@next/dist/kaboom.js"></script>
+</head>
+<body>
+<script>
+
+// Inicializa Kaboom
+kaboom({
+    width: 800,
+    height: 600,
+    scale: 1,
+    clearColor: [1, 1, 0.5, 1], // amarelo claro
+});
+
+// --------- Paddles ---------
+add([
+    pos(40, 0),
+    rect(20, 80),
+    outline(4),
+    anchor("center"),
+    area(),
+    "paddle",
+]);
+
+add([
+    pos(width() - 40, 0),
+    rect(20, 80),
+    outline(4),
+    anchor("center"),
+    area(),
+    "paddle",
+]);
+
+// move paddles com o mouse
+onUpdate("paddle", (p) => {
+    p.pos.y = mousePos().y
+});
+
+// --------- Score ---------
+let score = 0;
+
+add([
+    text(score),
+    pos(center()),
+    anchor("center"),
+    z(50),
+    { update() { this.text = score } },
+]);
+
+// --------- Bola ---------
+let speed = 480;
+
+const ball = add([
+    pos(center()),
+    circle(16),
+    outline(4),
+    area({ shape: new Rect(vec2(-16), 32, 32) }),
+    { vel: Vec2.fromAngle(rand(-20, 20)) },
+]);
+
+// movimento da bola
+ball.onUpdate(() => {
+    ball.move(ball.vel.scale(speed))
+    
+    // respawn se sair horizontalmente
+    if (ball.pos.x < 0 || ball.pos.x > width()) {
+        score = 0;
+        ball.pos = center();
+        ball.vel = Vec2.fromAngle(rand(-20, 20));
+        speed = 320;
+    }
+
+    // quicar nas bordas superior/inferior
+    if (ball.pos.y < 0 || ball.pos.y > height()) {
+        ball.vel.y = -ball.vel.y;
+    }
+});
+
+// colisão com paddle
+ball.onCollide("paddle", (p) => {
+    speed += 60;
+    ball.vel = Vec2.fromAngle(ball.pos.angle(p.pos));
+    score++;
+});
+
+</script>
+</body>
+  </html>
